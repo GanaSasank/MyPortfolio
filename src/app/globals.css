@@ -85,3 +85,24 @@
 @media(prefers-reduced-motion:reduce){.vehicle-art .wheel-assembly,.vehicle-art .vehicle-underglow,.fallback-car,.garage-3d-fallback.headlights-on .vehicle-art .vehicle-headlamp{animation:none!important}.garage-3d-fallback,.vehicle-light-beams{transition:none!important}}
 
 .lineup-card:focus-within .vehicle-art .wheel-assembly{animation:wheel-spin 1.15s linear infinite}
+
+.profile-skills{margin:24px 0}
+.profile-skills>h3{margin:0 0 14px;color:#e8edf2;font:700 12px var(--display);letter-spacing:.1em}
+.profile-skill-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px}
+.profile-skill-group h4{margin:0 0 5px;color:var(--red);font:8px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.profile-skill-group p{margin:0;color:#9aa7b2;font-size:10px;line-height:1.75}
+@media(max-width:760px){.profile-skill-groups{grid-template-columns:1fr}}
+
+.vehicle-photo{object-fit:contain}
+.fallback-car{position:relative;z-index:2;width:100%;height:64%;max-width:100%;padding:0 3%;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 24px 18px rgba(0,0,0,.7));animation:none}
+.fallback-car .garage-car-photo{object-fit:cover}
+.lineup-art .lineup-photo{z-index:2;width:112%;height:100%;filter:drop-shadow(0 16px 10px rgba(0,0,0,.5));transition:transform .35s}
+.lineup-card:hover .lineup-art .lineup-photo{transform:scale(1.07) translateY(-4px)}
+.lineup-watermark{z-index:3}
+.detail-vehicle{aspect-ratio:2/1;min-height:180px}
+.detail-vehicle .detail-photo{z-index:1;filter:drop-shadow(0 18px 14px rgba(0,0,0,.6))}
+.detail-vehicle>span{position:absolute;z-index:2;left:18px;bottom:15px}
+.garage-3d-fallback.vehicle-about{--cabin-light:232,75,67}
+.garage-3d-fallback.vehicle-experience{--cabin-light:245,248,255}
+.garage-3d-fallback.vehicle-projects{--cabin-light:54,201,107}
+.garage-3d-fallback.cabin-on .fallback-car:after{background:rgba(var(--cabin-light),.8);box-shadow:0 0 32px 15px rgba(var(--cabin-light),.32)}

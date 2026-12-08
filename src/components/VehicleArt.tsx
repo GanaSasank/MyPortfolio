@@ -1,7 +1,8 @@
 import type { Vehicle } from '@/data/portfolio';
 
 function Wheel({ x, y, size = 1, id }: { x: number; y: number; size?: number; id: string }) {
-  return <g className="wheel-assembly" transform={`translate(${x} ${y}) scale(${size})`}>
+  return <g transform={`translate(${x} ${y}) scale(${size})`}>
+    <g className="wheel-assembly">
     {/* Rubber sidewall and shoulder: these details rotate with the complete wheel. */}
     <circle r="29" fill="#030507" stroke="#252d35" strokeWidth="2" />
     <circle r="26.5" fill="none" stroke="#59636e" strokeWidth="1.1" strokeDasharray="1.5 2.2" opacity=".8" />
@@ -35,6 +36,7 @@ function Wheel({ x, y, size = 1, id }: { x: number; y: number; size?: number; id
     </g>
     <path d="M-25 -10 Q-28 0 -23 12" fill="none" stroke="#dce3e9" strokeWidth=".65" opacity=".42" />
     <path d="M-4 -24 Q0 -27 4 -24" fill="none" stroke={`url(#rim-${id})`} strokeWidth="1.5" />
+    </g>
   </g>;
 }
 

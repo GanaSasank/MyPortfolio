@@ -3,8 +3,8 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import dynamic from 'next/dynamic';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Download, Github, Linkedin, Mail, Moon, Sun, Gauge, Cpu, Crosshair, Menu, X } from 'lucide-react';
-import VehicleArt from '@/components/VehicleArt';
-import { experience, profile, projects, vehicles, type GarageSection } from '@/data/portfolio';
+import VehiclePhoto from '@/components/VehiclePhoto';
+import { experience, profile, projects, skills, vehicles, type GarageSection } from '@/data/portfolio';
 
 const Garage3D = dynamic(() => import('@/components/Garage3D'), { ssr: false, loading: () => <div className="garage-3d-loading">INITIALIZING VEHICLE BAY…</div> });
 
@@ -88,8 +88,8 @@ export default function GaragePage() {
           <div className="overline"><span className="overline-dash"/> PERSONAL ENGINEERING GARAGE <span className="overline-code">IND / 2026</span></div>
           <p className="hero-pretitle">WELCOME TO THE GRID.</p>
           <h1>BUILT TO<br/><em>GO BEYOND.</em></h1>
-          <p className="hero-manifesto">I build software, explore intelligent systems and turn ideas into working experiences. This is where engineering meets curiosity.</p>
-          <div className="hero-specialties"><span><Cpu size={14}/> SOFTWARE</span><b>×</b><span><Crosshair size={14}/> AI SYSTEMS</span><b>×</b><span><Gauge size={14}/> ROBOTICS</span></div>
+          <p className="hero-manifesto">Software Engineer with 2+ years of experience building scalable Java, Spring Boot, and cloud-native backend systems.</p>
+          <div className="hero-specialties"><span><Cpu size={14}/> JAVA</span><b>×</b><span><Crosshair size={14}/> BACKEND</span><b>×</b><span><Gauge size={14}/> CLOUD</span></div>
           <div className="hero-cta-row"><button className="cta-primary" onClick={() => { setPreview('projects'); openSection('projects'); }}>EXPLORE BUILDS <ArrowUpRight size={17}/></button><button className="cta-secondary" onClick={() => { setPreview('about'); openSection('about'); }}>MEET THE DRIVER <span>↗</span></button></div>
           <div className="hero-footnote"><span>INDEPENDENT MIND. ENGINEERING DRIVE.</span><span>SCROLL / SELECT / DISCOVER</span></div>
         </div>
@@ -101,7 +101,6 @@ export default function GaragePage() {
           <div className="scene-light-beam"/>
           <div className="scene-car-glow"/>
           <Garage3D selected={preview} mode={mode} cabinAmbient={cabinAmbient} headlights={headlights} onCabinAmbientChange={setCabinAmbient} onHeadlightsChange={setHeadlights} onSelect={setPreview}/>
-          <div className="scene-car"><VehicleArt vehicle={vehicles[0]} selected/></div>
           <div className="scene-headlight left"/><div className="scene-headlight right"/>
           <div className="scene-floor"><i/><i/><i/><i/><i/><i/></div>
           <div className="scene-telemetry"><span>01 / GT PLATFORM</span><b>READY TO DRIVE</b><span>POWERED BY CURIOSITY</span></div>
@@ -114,7 +113,7 @@ export default function GaragePage() {
         <div className="collection-heading"><div><span className="micro-label">SELECT YOUR ENTRY POINT / 001—003</span><h2>THE <em>GARAGE LINEUP</em></h2></div><p>Three machines. Three chapters.<br/>Choose where you want to go.</p></div>
         <div className="lineup-grid">{vehicles.map((vehicle, index) => <button key={vehicle.id} className={`lineup-card lineup-${vehicle.model}`} onClick={() => { setPreview(vehicle.id); openSection(vehicle.id); }} style={{ '--accent': vehicle.accent } as CSSProperties}>
           <div className="lineup-top"><span>{vehicle.number} / {vehicle.type}</span><ArrowUpRight size={17}/></div>
-          <div className="lineup-art"><div className="lineup-orbit"/><div className="lineup-glow"/><VehicleArt vehicle={vehicle}/><span className="lineup-watermark">{index === 0 ? 'GT' : index === 1 ? 'F1' : 'HX'}</span></div>
+          <div className="lineup-art"><div className="lineup-orbit"/><div className="lineup-glow"/><VehiclePhoto vehicle={vehicle} className="vehicle-photo lineup-photo"/><span className="lineup-watermark">{index === 0 ? 'GT' : index === 1 ? 'F1' : 'HX'}</span></div>
           <div className="lineup-bottom"><div><span className="micro-label">{vehicle.eyebrow}</span><h3>{vehicle.name}</h3><p>{vehicle.description}</p></div><span className="lineup-enter"><ArrowUpRight size={20}/></span></div>
           <span className="lineup-index">0{index + 1}</span>
         </button>)}</div>
@@ -122,14 +121,14 @@ export default function GaragePage() {
 
       <section className="identity-strip">
         <div className="identity-top"><span className="micro-label"><i/> DIGITAL DRIVER CARD / VERIFIED DETAILS ONLY</span><span className="identity-id">SG — PROFILE 001</span></div>
-        <div className="identity-main"><div className="identity-name"><h2>GANA <em>SASANK.</em></h2><p>{profile.role}</p><span>{profile.location.toUpperCase()} &nbsp;·&nbsp; ENGINEERING / AI / ROBOTICS</span></div><div className="identity-credentials"><div><small>EDUCATION</small><b>B.E. INFORMATION SCIENCE</b></div><div><small>ACADEMIC SCORE</small><b>9.22 <i>/ 10</i></b></div><div><small>FOCUS</small><b>SOFTWARE / AI / ROBOTICS</b></div></div><button className="identity-open" onClick={() => { setPreview('about'); openSection('about'); }}>OPEN DRIVER CARD <ArrowUpRight size={17}/></button></div>
+        <div className="identity-main"><div className="identity-name"><h2>{profile.name.toUpperCase()}.</h2><p>{profile.role}</p><span>{profile.location.toUpperCase()} &nbsp;·&nbsp; {profile.tagline}</span></div><div className="identity-credentials"><div><small>EDUCATION</small><b>{profile.education.toUpperCase()}</b></div><div><small>ACADEMIC SCORE</small><b>{profile.cgpa} <i>/ 10</i></b></div><div><small>FOCUS</small><b>JAVA / BACKEND / CLOUD</b></div></div><button className="identity-open" onClick={() => { setPreview('about'); openSection('about'); }}>OPEN DRIVER CARD <ArrowUpRight size={17}/></button></div>
       </section>
       <section className="closing-line"><span>THE MACHINE IS ONLY AS GOOD AS THE MIND BEHIND IT.</span><span>SASANK'S GARAGE <b>© 2026</b></span></section>
     </> : <section className="detail-v2" id={active}>
       <div className="detail-topline"><button className="back-to-grid" onClick={returnToGarage}><ArrowLeft size={15}/> RETURN TO GARAGE</button><span>SG / PORTFOLIO SYSTEM / {activeVehicle.number}</span><span className="detail-status"><i/> SYSTEM ONLINE</span></div>
-      <div className="detail-heading"><div><span className="micro-label">{activeVehicle.number} — {activeVehicle.type}</span><h1>{active === 'about' ? <>THE <em>DRIVER.</em></> : active === 'experience' ? <>RACE <em>HISTORY.</em></> : <>THE BUILD <em>ARCHIVE.</em></>}</h1><p>{activeVehicle.description}</p></div><div className="detail-vehicle"><VehicleArt vehicle={activeVehicle} selected/><span>{activeVehicle.name}</span></div></div>
+      <div className="detail-heading"><div><span className="micro-label">{activeVehicle.number} — {activeVehicle.type}</span><h1>{active === 'about' ? <>THE <em>DRIVER.</em></> : active === 'experience' ? <>RACE <em>HISTORY.</em></> : <>THE BUILD <em>ARCHIVE.</em></>}</h1><p>{activeVehicle.description}</p></div><div className="detail-vehicle"><VehiclePhoto vehicle={activeVehicle} className="vehicle-photo detail-photo"/><span>{activeVehicle.name}</span></div></div>
       {active === 'about' && <div className="detail-grid-v2 about-detail-v2">
-        <article className="data-panel profile-panel-v2"><div className="panel-topline"><span>DRIVER DOSSIER / 001</span><span>PERSONAL PROFILE</span></div><h2>{profile.name}</h2><p className="profile-role-v2">{profile.role}</p><p className="profile-summary-v2">{profile.summary}</p><div className="profile-facts"><div><small>EDUCATION</small><b>{profile.education}</b><span>{profile.college}</span></div><div><small>ACADEMIC SCORE</small><b>{profile.cgpa} / 10</b></div><div><small>LOCATION</small><b>{profile.location}</b></div></div>{profile.resume ? <a className="resume-placeholder" href={profile.resume}><Download size={15}/> RESUME <span>OPEN RESUME PDF</span></a> : <div className="resume-placeholder is-placeholder"><Download size={15}/> RESUME <span>ADD /PUBLIC/RESUME.PDF AND SET THE PATH IN PORTFOLIO.TS</span></div>}</article>
+        <article className="data-panel profile-panel-v2"><div className="panel-topline"><span>DRIVER DOSSIER / 001</span><span>PERSONAL PROFILE</span></div><h2>{profile.name}</h2><p className="profile-role-v2">{profile.role}</p><p className="profile-summary-v2">{profile.summary}</p><div className="profile-facts"><div><small>EDUCATION</small><b>{profile.education}</b><span>{profile.college}</span><span>{profile.educationPeriod}</span></div><div><small>ACADEMIC SCORE</small><b>{profile.cgpa} / 10</b></div><div><small>LOCATION</small><b>{profile.location}</b></div></div><section className="profile-skills" aria-labelledby="profile-skills-title"><h3 id="profile-skills-title">TECHNICAL SKILLS</h3><div className="profile-skill-groups">{skills.map(group => <div className="profile-skill-group" key={group.category}><h4>{group.category}</h4><p>{group.items.join(' · ')}</p></div>)}</div></section>{profile.resume ? <a className="resume-placeholder" href={profile.resume} download><Download size={15}/> RESUME <span>DOWNLOAD RESUME PDF</span></a> : <div className="resume-placeholder is-placeholder"><Download size={15}/> RESUME <span>ADD /PUBLIC/RESUME.PDF AND SET THE PATH IN PORTFOLIO.TS</span></div>}</article>
         <article className="data-panel connect-panel-v2"><div className="panel-topline"><span>PIT RADIO / CONTACT</span><span>CHANNEL 01</span></div><h3>LET'S<br/><em>CONNECT.</em></h3><p>Have an interesting problem, collaboration or opportunity in mind?</p>{profile.email ? <a href={`mailto:${profile.email}`}><Mail size={17}/><span><small>EMAIL</small>{profile.email}</span><ArrowUpRight size={16}/></a> : <div className="contact-placeholder"><Mail size={17}/><span><small>EMAIL</small>ADD EMAIL IN src/data/portfolio.ts</span></div>}{profile.linkedin ? <a href={profile.linkedin} target="_blank" rel="noreferrer"><Linkedin size={17}/><span><small>LINKEDIN</small>VIEW PROFILE</span><ArrowUpRight size={16}/></a> : <div className="contact-placeholder"><Linkedin size={17}/><span><small>LINKEDIN</small>ADD PROFILE URL IN portfolio.ts</span></div>}{profile.github ? <a href={profile.github} target="_blank" rel="noreferrer"><Github size={17}/><span><small>GITHUB</small>VIEW PROFILE</span><ArrowUpRight size={16}/></a> : <div className="contact-placeholder"><Github size={17}/><span><small>GITHUB</small>ADD PROFILE URL IN portfolio.ts</span></div>}</article>
       </div>}
       {active === 'experience' && <div className="experience-list-v2">{experience.map((item, i) => <article className="data-panel experience-v2" key={item.company}><div className="experience-ordinal">0{i + 1}<span> / CAREER</span></div><div className="experience-body"><div className="panel-topline"><span>{item.period}</span><span>PROFESSIONAL EXPERIENCE</span></div><h2>{item.company}</h2><h3>{item.title}</h3><ul>{item.points.map(point => <li key={point}>{point}</li>)}</ul></div><div className="experience-stamp">{item.company === 'Netradyne' ? 'CURRENT' : 'PREVIOUS'}<b>ROLE</b></div></article>)}</div>}

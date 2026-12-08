@@ -1,6 +1,6 @@
 'use client';
 
-import VehicleArt from '@/components/VehicleArt';
+import VehiclePhoto from '@/components/VehiclePhoto';
 import { vehicles, type Vehicle } from '@/data/portfolio';
 
 type Props = {
@@ -16,13 +16,12 @@ type Props = {
 export default function Garage3D({ selected, mode, cabinAmbient, headlights, onCabinAmbientChange, onHeadlightsChange, onSelect }: Props) {
   const selectedVehicle = vehicles.find((vehicle) => vehicle.id === selected) ?? vehicles[0];
   return <div className="garage-3d is-fallback" role="group" aria-label="Interactive garage vehicle bay">
-    <div className={`garage-3d-fallback ${mode} ${cabinAmbient ? 'cabin-on' : 'cabin-off'} ${headlights ? 'headlights-on' : 'headlights-off'}`}>
+    <div className={`garage-3d-fallback ${mode} vehicle-${selectedVehicle.id} ${cabinAmbient ? 'cabin-on' : 'cabin-off'} ${headlights ? 'headlights-on' : 'headlights-off'}`}>
       <div className="fallback-lights" aria-hidden="true" />
       <div className={`fallback-car car-${selectedVehicle.model}`} key={selectedVehicle.id}>
-        <VehicleArt vehicle={selectedVehicle} selected />
+        <VehiclePhoto vehicle={selectedVehicle} className="vehicle-photo garage-car-photo" alt={`${selectedVehicle.name} car`} />
       </div>
       <div className="vehicle-light-beams" aria-hidden="true" />
-      <span className="fallback-caption">ILLUSTRATED VEHICLE BAY / LIGHTING SYSTEM ACTIVE</span>
     </div>
     <div className="garage-3d-label">
       <span>LIVE VEHICLE BAY</span>

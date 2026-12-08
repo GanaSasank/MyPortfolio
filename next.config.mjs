@@ -1,3 +1,10 @@
 /** @type {import('next').NextConfig} */
-const nextConfig = { reactStrictMode: true };
+const nextConfig = {
+  reactStrictMode: true,
+  output: 'export',
+  trailingSlash: true,
+  basePath: process.env.NODE_ENV === 'production' ? '/MyPortfolio' : '',
+  images: { unoptimized: true },
+};
+
 export default nextConfig;
