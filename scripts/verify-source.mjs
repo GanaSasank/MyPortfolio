@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile, stat } from 'node:fs/promises';
 
 const read = (path) => readFile(new URL(path, import.meta.url), 'utf8');
 const pkg = JSON.parse(await read('../package.json'));
@@ -11,6 +11,9 @@ const data = await read('../src/data/portfolio.ts');
 const nextConfig = await read('../next.config.mjs');
 const pagesWorkflow = await read('../.github/workflows/deploy.yml');
 const layout = await read('../src/app/layout.tsx');
+const vehicleAudioFiles = await Promise.all(
+  ['1_sound.mp3', '2_sound.mp3', '3_sound.mp3'].map((file) => stat(new URL(`../public/audio/${file}`, import.meta.url))),
+);
 const metadataBlock = layout.match(/export const metadata:[\s\S]*?\n};/)?.[0] ?? '';
 
 const checks = [
@@ -29,7 +32,7 @@ const checks = [
   ['Verified personal links and downloadable resume are configured', data.includes("email: 'ganasasankforit@gmail.com'") && data.includes("linkedin: 'https://www.linkedin.com/in/ganasasank/'") && data.includes("github: 'https://github.com/GanaSasank'") && data.includes("resume: '/Ganasasank_Reddy_Java_FullStack.pdf'") && page.includes('href={profile.resume}')],
   ['Resume experience, education, skills, and projects are represented', data.includes("company: 'Netradyne'") && data.includes("company: 'CGI Group'") && data.includes("company: 'VerveNest Technologies Pvt. Ltd.'") && data.includes("educationPeriod: '2019 — 2023'") && data.includes("category: 'Testing & Security'") && data.includes("name: 'RAG Knowledge Assistant'") && page.includes('skills.map(group =>')],
   ['Three vehicle-to-section mappings exist', (data.match(/id: '(about|experience|projects)'/g) ?? []).length === 3],
-  ['No audio playback is bundled', !garage.includes('AudioListener') && !garage.includes('new Audio(')],
+  ['Garage lineup cards play their matching sounds on hover and stop on leave', page.includes("about: `${assetPrefix}/audio/1_sound.mp3`") && page.includes("experience: `${assetPrefix}/audio/2_sound.mp3`") && page.includes("projects: `${assetPrefix}/audio/3_sound.mp3`") && page.includes('onMouseEnter={() => playVehicleSound(vehicle.id)}') && page.includes('onMouseLeave={stopVehicleSound}') && page.includes("if (hoverAudioRef.current === audio) setAudioNotice('')") && vehicleAudioFiles.every((file) => file.size > 0)],
 ];
 
 for (const [label, passed] of checks) {

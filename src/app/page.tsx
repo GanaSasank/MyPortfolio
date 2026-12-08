@@ -1,12 +1,19 @@
 'use client';
 
-import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import dynamic from 'next/dynamic';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Download, Github, Linkedin, Mail, Moon, Sun, Gauge, Cpu, Crosshair, Menu, X } from 'lucide-react';
 import VehiclePhoto from '@/components/VehiclePhoto';
 import { experience, profile, projects, skills, vehicles, type GarageSection } from '@/data/portfolio';
 
 const Garage3D = dynamic(() => import('@/components/Garage3D'), { ssr: false, loading: () => <div className="garage-3d-loading">INITIALIZING VEHICLE BAY…</div> });
+
+const assetPrefix = process.env.NODE_ENV === 'production' ? '/MyPortfolio' : '';
+const vehicleSounds: Record<GarageSection, string> = {
+  about: `${assetPrefix}/audio/1_sound.mp3`,
+  experience: `${assetPrefix}/audio/2_sound.mp3`,
+  projects: `${assetPrefix}/audio/3_sound.mp3`,
+};
 
 const navItems: { id: GarageSection; label: string; code: string }[] = [
   { id: 'about', label: 'Driver profile', code: '01' },
@@ -22,6 +29,8 @@ export default function GaragePage() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [cabinAmbient, setCabinAmbient] = useState(true);
   const [headlights, setHeadlights] = useState(true);
+  const [audioNotice, setAudioNotice] = useState('');
+  const hoverAudioRef = useRef<HTMLAudioElement | null>(null);
   const activeVehicle = useMemo(() => vehicles.find(v => v.id === active) ?? vehicles[0], [active]);
 
   useEffect(() => {
@@ -44,6 +53,36 @@ export default function GaragePage() {
     setCabinAmbient(true);
     setHeadlights(mode === 'night');
   }, [mode]);
+
+  useEffect(() => () => {
+    hoverAudioRef.current?.pause();
+    hoverAudioRef.current = null;
+  }, []);
+
+  function stopVehicleSound() {
+    const audio = hoverAudioRef.current;
+    if (!audio) return;
+    hoverAudioRef.current = null;
+    audio.pause();
+    audio.currentTime = 0;
+  }
+  function playVehicleSound(vehicleId: GarageSection) {
+    stopVehicleSound();
+    const audio = new Audio(vehicleSounds[vehicleId]);
+    hoverAudioRef.current = audio;
+    void audio.play().then(() => {
+      if (hoverAudioRef.current === audio) setAudioNotice('');
+    }).catch((error: unknown) => {
+      if (hoverAudioRef.current !== audio) return;
+      if (error instanceof DOMException && error.name === 'AbortError') return;
+      if (error instanceof DOMException && error.name === 'NotAllowedError') {
+        setAudioNotice('Audio was blocked. Click or tap the page, then hover over a car again.');
+        return;
+      }
+      console.error('Unable to play vehicle hover audio.', error);
+      setAudioNotice('Vehicle audio could not be played.');
+    });
+  }
 
   function openSection(section: GarageSection) {
     setActive(section);
@@ -111,12 +150,13 @@ export default function GaragePage() {
 
       <section className="collection-v2" id="collection">
         <div className="collection-heading"><div><span className="micro-label">SELECT YOUR ENTRY POINT / 001—003</span><h2>THE <em>GARAGE LINEUP</em></h2></div><p>Three machines. Three chapters.<br/>Choose where you want to go.</p></div>
-        <div className="lineup-grid">{vehicles.map((vehicle, index) => <button key={vehicle.id} className={`lineup-card lineup-${vehicle.model}`} onClick={() => { setPreview(vehicle.id); openSection(vehicle.id); }} style={{ '--accent': vehicle.accent } as CSSProperties}>
+        <div className="lineup-grid">{vehicles.map((vehicle, index) => <button key={vehicle.id} className={`lineup-card lineup-${vehicle.model}`} onMouseEnter={() => playVehicleSound(vehicle.id)} onMouseLeave={stopVehicleSound} onClick={() => { stopVehicleSound(); setPreview(vehicle.id); openSection(vehicle.id); }} style={{ '--accent': vehicle.accent } as CSSProperties}>
           <div className="lineup-top"><span>{vehicle.number} / {vehicle.type}</span><ArrowUpRight size={17}/></div>
           <div className="lineup-art"><div className="lineup-orbit"/><div className="lineup-glow"/><VehiclePhoto vehicle={vehicle} className="vehicle-photo lineup-photo"/><span className="lineup-watermark">{index === 0 ? 'GT' : index === 1 ? 'F1' : 'HX'}</span></div>
           <div className="lineup-bottom"><div><span className="micro-label">{vehicle.eyebrow}</span><h3>{vehicle.name}</h3><p>{vehicle.description}</p></div><span className="lineup-enter"><ArrowUpRight size={20}/></span></div>
           <span className="lineup-index">0{index + 1}</span>
         </button>)}</div>
+        {audioNotice && <p className="micro-label" role="status">{audioNotice}</p>}
       </section>
 
       <section className="identity-strip">
