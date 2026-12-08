@@ -8,11 +8,14 @@ const garage = await read('../src/components/Garage3D.tsx');
 const vehiclePhoto = await read('../src/components/VehiclePhoto.tsx');
 const css = await read('../src/app/globals.css');
 const data = await read('../src/data/portfolio.ts');
+const nextConfig = await read('../next.config.mjs');
+const pagesWorkflow = await read('../.github/workflows/deploy.yml');
 const layout = await read('../src/app/layout.tsx');
 const metadataBlock = layout.match(/export const metadata:[\s\S]*?\n};/)?.[0] ?? '';
 
 const checks = [
   ['Next.js 14 / React 18 dependency compatibility', pkg.dependencies.next === '14.2.31' && pkg.dependencies.react === '18.3.1' && pkg.dependencies['react-dom'] === '18.3.1' && !pkg.dependencies['@react-three/fiber'] && !pkg.dependencies.three],
+  ['GitHub Pages workflow builds and deploys a static project export', /output:\s*'export'/.test(nextConfig) && /basePath:\s*process\.env\.NODE_ENV === 'production' \? '\/MyPortfolio'/.test(nextConfig) && pagesWorkflow.includes('branches: [main]') && pagesWorkflow.includes('npm ci') && pagesWorkflow.includes('path: ./out') && pagesWorkflow.includes('actions/deploy-pages@v4')],
   ['Next viewport uses its dedicated export', /export const viewport:\s*Viewport/.test(layout) && !metadataBlock.includes('viewport')],
   ['About, experience and projects have direct hash navigation', ['about', 'experience', 'projects'].every((id) => page.includes(`id: '${id}'`)) && page.includes('href={`#${item.id}`}')],
   ['Browser back/forward synchronizes the active section', page.includes("addEventListener('popstate', syncHash)")],
